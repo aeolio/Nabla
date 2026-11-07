@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-INTERBENCH_VERSION = 0.38
+INTERBENCH_VERSION = 0.39
 INTERBENCH_SITE = $(call github,aeolio,interbench,$(INTERBENCH_VERSION))
 INTERBENCH_LICENSE = GPLv3
 INTERBENCH_LICENSE_FILES = COPYING
