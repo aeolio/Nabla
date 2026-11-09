@@ -200,51 +200,6 @@ class CIPKernelVersion:
 		return self._kernel_branch, self.kernel_version
 
 
-class PackageVersion:
-	''' package versions, retrived from release-monitoring.org and github tags '''
-
-	_github_url = 'https://api.github.com/repos/%s/%s/tags'
-	_release_monitoring_url = "https://release-monitoring.org/api/v2/projects/?name=%s"
-	_git_version = None
-	_rm_version = None
-
-	def __init__(self, owner, project):
-		url = self._release_monitoring_url % project
-		requests.request('GET',
-			url,
-			timeout=TIMEOUT,
-			hooks = {'response': self.process_release_monitoring_request})
-		url = self._github_url % (owner, project)
-		requests.request('GET',
-			url,
-			timeout=TIMEOUT,
-			hooks = {'response': self.process_github_request})
-
-	def process_release_monitoring_request(self, response, **kwargs):
-		''' 
-			Response function: retrieve latest software version from
-			the project's data on release-monitoring.org.
-		'''
-		if kwargs:
-			del kwargs	# W0613: unused-argument
-		projects = json.loads(response.text)
-		self._rm_version = projects['items'][0]['version']
-
-	def process_github_request(self, response, **kwargs):
-		''' 
-			Response function: retrieve the latest tag version from
-			the projects github repository.
-		'''
-		if kwargs:
-			del kwargs	# W0613: unused-argument
-		tags = json.loads(response.text)
-		self._git_version = tags[0]['name'][1:]
-
-	def get_version(self):
-		''' Return both version strings from release-monitoring and github '''
-		return self._rm_version, self._git_version
-
-
 # Config syntax is:
 #	if <symbol>
 #	config <symbol>
@@ -407,8 +362,6 @@ def kupdate(argv):
 	matching_versions = 'm' in options
 	# just print what would be changed, do not modify the config file
 	trial_run = 'n' in options
-	# retrieve and print the mpd version from release-monitoring and github
-	mpd_version = 'p' in options
 
 	dirname = os.path.dirname(os.path.realpath(argv[0]))
 	filename = os.path.join(dirname, CONFIG_FILE)
@@ -426,14 +379,6 @@ def kupdate(argv):
 				line = parser.parse(line)
 				tmp_file.write(line)
 
-	if mpd_version:
-		mpd = PackageVersion('MusicPlayerDaemon', 'mpd')
-		v1, v2 = mpd.get_version()
-		print(f"{'mpd version':>32}")
-		print(f"{'Release monitoring':>20} {v1:>11}")
-		print(f"{'Github':>20} {v2:>11}")
-
-	p = os.path.join(dirname, PATCHES_LINUX)
 	# pylint: disable=too-many-nested-blocks
 	if not trial_run and os.path.exists(p):
 		for v in parser.configured:
