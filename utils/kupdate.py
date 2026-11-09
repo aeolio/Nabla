@@ -10,6 +10,7 @@ import json
 import os
 from re import search
 import shutil
+from subprocess import run
 import sys
 import tempfile
 from time import mktime, strptime
@@ -361,6 +362,43 @@ class LineParser:
 		return line
 
 
+def list_changes(dirname: str):
+	''' check if relevant files have uncommitted changes '''
+	args = [
+		'git',
+		'-C',
+		dirname,
+		'diff',
+		'--name-only',
+	]
+	changed_files = []
+	cp = run(args, capture_output=True, check=True)
+	for item in cp.stdout.decode().split('\n'):
+		if item == CONFIG_FILE or item.startswith(LINUX_PATCHES):
+			changed_files.append(item)
+	return changed_files
+
+def do_commit(dirname: str, changed_files: list, persist: bool):
+	''' commit all changes '''
+	args = [ 'git', '-C', dirname, 'add' ]
+	if not persist:
+		args.append('--dry-run')
+	_ = run(args + changed_files, capture_output=persist, check=True)
+	if persist:
+		args = [ 'git', '-C', dirname, 'commit', '-m' ]
+		args.append(COMMIT_MESSAGE)
+		_ = run(args, capture_output=persist, check=True)
+	else:
+		print('Dry-run, nothing committed')
+
+def commit_changes(dirname: str, persist: bool):
+	''' Commit Config.in.linux and patches/linux '''
+	changed_files = list_changes(dirname)
+	if len(changed_files) == 1 and not persist:
+		print(f"changed {changed_files[0]}")
+	elif len(changed_files) > 1:
+		do_commit(dirname, changed_files, persist)
+
 # pylint: disable=too-many-locals,too-many-branches
 def update_versions(dirname: str, filename:str, matching_versions: bool, persist: bool):
 	''' Update kernel versions defined in file Config.in.linux '''
@@ -448,6 +486,8 @@ def kupdate(argv: list):
 
 	if 'update' in actions:
 		update_versions(dirname, filename, 'match' in actions, actions['update'])
+	if 'commit' in actions:
+		commit_changes(dirname, actions['commit'])
 
 if __name__ == '__main__':
 	sys.exit(kupdate(sys.argv))
