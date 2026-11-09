@@ -14,11 +14,16 @@ import sys
 import requests
 
 BUILDROOT_DIR = '~/buildroot'
+COMMANDS= {
+	'debug': 1,
+	'hash': 2,
+	'update': 1,
+	}
+DEBUG_LEVEL = 0	# set to 1 to enable DEBUG_LEVEL output, to 2 to use TEST_PKG_NAMES
 EXTERNAL_DIR = '~/br2-external'
 DOWNLOAD = 'dl'
 PACKAGE = 'package'
 TIMEOUT = 10
-DEBUG_LEVEL = 0	# set to 1 to enable DEBUG_LEVEL output, to 2 to use TEST_PKG_NAMES
 
 TEST_PKG_NAMES = [
 	'exfat:',
@@ -174,7 +179,7 @@ class BuildrootPackage:
 		return ''
 
 	@staticmethod
-	def _get_buildroot_version(pkg_name: str, file_name: str):
+	def _get_buildroot_version(pkg_name: str, file_name: str) -> list:
 		''' read the package version from the Buildroot makefile '''
 		version_string = f"{pkg_name.replace('-','_').upper()}_VERSION"
 		version_values = {}
@@ -239,13 +244,14 @@ class BuildrootPackage:
 				latest_version = v
 		self.package['_rm_version'] = latest_version
 
-	def version(self):
+	def version(self) -> list:
 		''' Return both version strings from release-monitoring and github '''
 		_br_version = self.package['_br_version'] if '_br_version' in self.package else ''
 		_rm_version = self.package['_rm_version'] if '_rm_version' in self.package else ''
 		return _br_version, _rm_version
 
-	def update(self) -> bool:
+	# pylint: disable=too-many-locals,too-many-branches
+	def update(self, persist: bool) -> bool:
 		''' Uodate the package version in the Buildroot makefile '''
 		version_values = self.package['_version_values']
 		new_version = self.package['_rm_version']
@@ -279,8 +285,13 @@ class BuildrootPackage:
 			if not version_value:
 				break
 
+		# skip file operation in debug mode
 		if DEBUG_LEVEL:
 			print(version_values)
+			return True
+
+		# skip file operation for trial runs
+		if not persist:
 			return True
 
 		# create tmp file
@@ -344,7 +355,7 @@ def _exclude_providers(name: str) -> list:
 	return excluded_providers
 
 
-def _version_value(version_string: str):
+def _version_value(version_string: str) -> float:
 	'''
 		analyse the version, determine the type (dotted, date, hash)
 		and return a weighted value for the vrsion
@@ -372,11 +383,11 @@ def _version_value(version_string: str):
 				s = ''.join(version_string.split('-'))
 				return float(s)
 			if name == 'hash':
-				return -1
-	return -1
+				return -1.0
+	return -1.0
 
 
-def read_package_names():
+def read_package_names() -> list:
 	''' Get a list of all packages which are actively in use'''
 	print('Collect package names')
 	# retrieve all downloaded packages
@@ -392,7 +403,7 @@ def read_package_names():
 	return sorted(pkg_names)
 
 
-def create_package_list(pkg_names):
+def create_package_list(pkg_names: list) -> BuildrootPackage:
 	''' Retrieve package information from buildroot and the internet '''
 	print('Retrieve package information')
 	packages = {}
@@ -413,7 +424,7 @@ def create_package_list(pkg_names):
 	return packages
 
 
-def update_packages(pkg_list):
+def update_packages(pkg_list: BuildrootPackage, persist: bool):
 	''' Process outdated packages '''
 	print('Process outdated packages')
 	for n, p in pkg_list.items():
@@ -421,7 +432,7 @@ def update_packages(pkg_list):
 		if not vr:
 			print(f"{n}: not found")
 		elif _version_value(vb) < _version_value(vr):
-			if p.update():
+			if p.update(persist):
 				print(f"{n}: updated from {vb} to {vr}")
 			else:
 				print(f"{n}: could not update")
@@ -432,7 +443,7 @@ def hash_pattern(name: str) -> str:
 	''' build the pattern used in the hash file '''
 	return r'([\w]+)  [0-9a-f]{32,128}  ' + name + r'[-_][\w.-]+'
 
-def read_hash_file(name: str) -> object:
+def read_hash_file(name: str) -> BuildrootPackage:
 	''' read all current hash values from the hash file '''
 	if pkg := BuildrootPackage.from_package(name):
 		hashfile = pkg.package['path'].replace('.mk', '.hash')
@@ -451,7 +462,7 @@ def read_hash_file(name: str) -> object:
 		pkg.package['hash_entries'] = hash_entries
 	return pkg
 
-def update_hash_values(pkg: object):
+def update_hash_values(pkg: BuildrootPackage):
 	''' calculate new hash values for all entries '''
 	p = os.path.join(os.path.expanduser(BUILDROOT_DIR),
 		DOWNLOAD,
@@ -471,7 +482,7 @@ def update_hash_values(pkg: object):
 		sys.exit(1)
 	return pkg
 
-def update_hash_file(pkg: object):
+def update_hash_file(pkg: BuildrootPackage):
 	''' update the hash file with new values '''
 	hashfile = pkg.package['path'].replace('.mk', '.hash')
 	tmpfile = hashfile + '~'
@@ -497,26 +508,45 @@ def update_hash_file(pkg: object):
 
 def _print_usage(argv: list):
 	cmd = argv[0].split('/')[-1].split('.')[0]
-	print(f"Usage: {cmd} --update to update active Buildroot package versions")
-	print("  or           --hash <pkg> to update a packages hash value")
-	print("               --debug (repeated N times) to activate debug level N")
+	print(f"Usage: {cmd} {{options}}")
+	print("  With options:")
+	print("    --[no-]update  Update active Buildroot package versions")
+	print("    --hash <pkg>   Update a packages hash value")
+	print("    --debug        Increase debug level (repeat to increase)")
 	return 1
 
 
 def vupdate(argv: list):
 	''' Main function of the module '''
 
+	# pylint: disable=global-statement
 	global DEBUG_LEVEL
 	while '--debug' in argv:
 		DEBUG_LEVEL += 1
 		argv.remove('--debug')
-	if len(argv) == 2 and argv[1] == '--update':
+
+	actions = {}
+
+	i = 1
+	while i < len(argv):
+		persist = True
+		arg = argv[i].lstrip('-')
+		if arg.startswith('no-'):
+			persist = False
+			arg = arg.split('-')[1]
+		if arg not in COMMANDS:
+			print(f"Unknown command line argument: {arg}")
+			sys.exit(2)
+		actions[arg] = persist if COMMANDS[arg] == 1 else arg[i+1]
+		i += COMMANDS[arg]
+
+	if 'update' in actions:
 		packages = read_package_names()
 		packages = create_package_list(packages)
-		update_packages(packages)
+		update_packages(packages, actions['update'])
 
-	elif len(argv) == 3 and argv[1] == '--hash':
-		package = read_hash_file(argv[2])
+	elif 'hash' in actions:
+		package = read_hash_file(actions['hash'])
 		package = update_hash_values(package)
 		update_hash_file(package)
 
