@@ -17,8 +17,17 @@ from time import mktime, strptime
 import requests
 from bs4 import BeautifulSoup as soup
 
+COMMANDS = (
+	'commit',
+	'debug',
+	'match',
+	'update',
+)
+
+COMMIT_MESSAGE = '[Config.in.linux, patches/linux]: update kernel versions'
 CONFIG_FILE = 'Config.in.linux'
-PATCHES_LINUX = 'patches/linux'
+DEBUG_LEVEL = 0
+LINUX_PATCHES = 'patches/linux'
 TIMEOUT = 30
 
 
@@ -353,22 +362,8 @@ class LineParser:
 
 
 # pylint: disable=too-many-locals,too-many-branches
-def kupdate(argv):
-	''' Main function of the module '''
-
-	# convert argument(s) to single string containing letters only
-	options = ''.join([ s[1:] for s in argv[1:] ])
-	# use kernel versions matching kernel patches
-	matching_versions = 'm' in options
-	# just print what would be changed, do not modify the config file
-	trial_run = 'n' in options
-
-	dirname = os.path.dirname(os.path.realpath(argv[0]))
-	filename = os.path.join(dirname, CONFIG_FILE)
-	homedir = os.path.expanduser('~')
-	while not os.path.samefile(dirname, homedir) and not os.path.exists(filename):
-		dirname = os.path.dirname(dirname)
-		filename = os.path.join(dirname, CONFIG_FILE)
+def update_versions(dirname: str, filename:str, matching_versions: bool, persist: bool):
+	''' Update kernel versions defined in file Config.in.linux '''
 
 	parser = LineParser(matching_versions)
 
@@ -380,7 +375,8 @@ def kupdate(argv):
 				tmp_file.write(line)
 
 	# pylint: disable=too-many-nested-blocks
-	if not trial_run and os.path.exists(p):
+	p = os.path.join(dirname, LINUX_PATCHES)
+	if persist and os.path.exists(p):
 		for v in parser.configured:
 			vb = KernelVersions.base_version(v)
 			base_dir = os.path.join(p, vb)
@@ -401,11 +397,57 @@ def kupdate(argv):
 
 	# Overwrite the original file with the modified temporary file
 	# in a manner preserving file attributes (e.g., permissions).
-	if not trial_run and parser.changes_made:
+	if persist and parser.changes_made:
 		shutil.copystat(filename, tmp_file.name)
 		shutil.move(tmp_file.name, filename)
 	else:
 		os.remove(tmp_file.name)
+
+
+def _print_usage(argv: list) -> int:
+	cmd = argv[0].split('/')[-1].split('.')[0]
+	print(f"Usage: {cmd} {{options}}")
+	print("  With options:")
+	print("    --[no-]update  Update kernel versions")
+	print("    --match        Use kernel versions that match latest RT patch")
+	print("    --[no-]commit  Commit changed kernel versions")
+	print("    --debug        Increase debug level (repeat to increase)")
+	return 1
+
+def kupdate(argv: list):
+	''' Main function of the module '''
+
+	# pylint: disable=global-statement
+	global DEBUG_LEVEL
+	while '--debug' in argv:
+		DEBUG_LEVEL += 1
+		argv.remove('--debug')
+
+	if len(argv) < 2:
+		sys.exit(_print_usage(argv))
+
+	actions = {}
+
+	for arg in argv[1:]:
+		persist = True
+		arg = arg.lstrip('-')
+		if arg.startswith('no-'):
+			persist = False
+			arg = arg.split('-')[1]
+		if arg not in COMMANDS:
+			print(f"Unknown command line argument: {arg}")
+			sys.exit(2)
+		actions[arg] = persist
+
+	dirname = os.path.dirname(os.path.realpath(argv[0]))
+	filename = os.path.join(dirname, CONFIG_FILE)
+	homedir = os.path.expanduser('~')
+	while not os.path.samefile(dirname, homedir) and not os.path.exists(filename):
+		dirname = os.path.dirname(dirname)
+		filename = os.path.join(dirname, CONFIG_FILE)
+
+	if 'update' in actions:
+		update_versions(dirname, filename, 'match' in actions, actions['update'])
 
 if __name__ == '__main__':
 	sys.exit(kupdate(sys.argv))
