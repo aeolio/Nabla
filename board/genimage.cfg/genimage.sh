@@ -31,7 +31,7 @@ do
 
 		--add-syslinux-cfg)
 		SYSLINUX_BIN=/usr/bin/syslinux
-		[ -e "$HOSTDIR/$SYSLINUX_BIN" ] && SYSLINUX_BIN="$HOSTDIR/$SYSLINUX_BIN" 
+		[ -e "$HOST_DIR/$SYSLINUX_BIN" ] && SYSLINUX_BIN="$HOST_DIR/$SYSLINUX_BIN" 
 		if [ ! -f "${BINARIES_DIR}/syslinux.cfg" ]; then
 			echo "Creating syslinux.cfg file for image."
 			"$HOST_DIR/bin/python" "$script_dir/syslinux.py" \
@@ -75,7 +75,7 @@ rm -fr "$BINARIES_DIR"/*.vfat
 # install the boot loader only if called with --add-syslinux-cfg
 if [ -x "$SYSLINUX_BIN" ]; then
 	"$SYSLINUX_BIN" -t 0x100000 -d boot/syslinux "${BINARIES_DIR}/sdcard.img"
-else
+elif [ -n "$SYSLINUX_BIN" ]; then
 	echo "SD card image does not have a boot loader."
 fi
 
