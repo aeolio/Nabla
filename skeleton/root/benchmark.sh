@@ -10,15 +10,15 @@ printf "  tasks = %s\n" $(ps | wc -l)
 printf "  u.ram = %s\n" $(free | awk '/Mem:/ { print ($2 - $7) }')
 case "$1" in
   -c)
-    # start interbench without console interaction
-    interbench -r -u -W Audio < /dev/zero > /dev/null 2>&1 &
+    # start interbench on single processor without console interaction
+    interbench -b -r -u -W Audio < /dev/zero > /dev/null 2>&1 &
     ;;
   -u)
     # start interbench with processor affinity
-    interbench -r -u -W Audio
+    interbench -b -r -u -W Audio
     ;;
   *)
     # start interbench normally
-    interbench -r -$@ W Audio
+    interbench -b -r $@ -W Audio
     ;;
 esac
