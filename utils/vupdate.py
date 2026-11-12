@@ -537,7 +537,7 @@ def vupdate(argv: list):
 		if arg not in COMMANDS:
 			print(f"Unknown command line argument: {arg}")
 			sys.exit(2)
-		actions[arg] = persist if COMMANDS[arg] == 1 else arg[i+1]
+		actions[arg] = persist if COMMANDS[arg] == 1 else argv[i+1]
 		i += COMMANDS[arg]
 
 	if 'update' in actions:
