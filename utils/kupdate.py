@@ -374,8 +374,10 @@ def list_changes(dirname: str):
 	changed_files = []
 	cp = run(args, capture_output=True, check=True)
 	for item in cp.stdout.decode().split('\n'):
-		if item == CONFIG_FILE or item.startswith(LINUX_PATCHES):
+		if item == CONFIG_FILE:
 			changed_files.append(item)
+		elif item.startswith(LINUX_PATCHES) and LINUX_PATCHES not in changed_files:
+			changed_files.append(LINUX_PATCHES)
 	return changed_files
 
 def do_commit(dirname: str, changed_files: list, persist: bool):
