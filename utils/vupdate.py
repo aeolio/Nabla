@@ -430,10 +430,10 @@ def update_packages(pkg_list: BuildrootPackage, persist: bool):
 	for n, p in pkg_list.items():
 		vb, vr = p.version()
 		if not vr:
-			print(f"{n}: not found")
+			print(f"{n}: unavailable")
 		elif _version_value(vb) < _version_value(vr):
 			if p.update(persist):
-				print(f"{n}: updated from {vb} to {vr}")
+				print(f"{n}: update{'d' if persist else ''} from {vb} to {vr}")
 			else:
 				print(f"{n}: could not update")
 		elif DEBUG_LEVEL:
