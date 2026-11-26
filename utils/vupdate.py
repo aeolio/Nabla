@@ -44,11 +44,14 @@ FORCE_EXCLUSION = [
 	'ncurses',
 	'sqlite',
 
+	'flex',		# flex > 2.6.4 is not compatible with buildroot any more
+	'python3',	# updating major versions 
+
 	# buildroot depends on a specific version
 	'patchelf',
 
 	# breaks build
-	'libopenssl',
+	'libopenssl',	# upgrading to 4.0 needs code changes
 	'libtool',
 	'pkgconf',
 	]
