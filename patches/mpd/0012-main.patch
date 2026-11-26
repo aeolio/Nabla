@@ -6,7 +6,7 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 ---
 --- a/src/Main.cxx
 +++ b/src/Main.cxx
-@@ -50,6 +50,10 @@
+@@ -51,6 +51,10 @@
  #include "io/linux/ProcStatus.hxx"
  #endif
  
@@ -17,7 +17,7 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
  #ifdef ENABLE_DAEMON
  #include "unix/Daemon.hxx"
  #endif
-@@ -335,6 +339,11 @@
+@@ -341,6 +345,11 @@
  
  	log_init(raw_config, options.verbose, options.log_stderr);
  
@@ -29,7 +29,7 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
  	Instance instance;
  	global_instance = &instance;
  
-@@ -378,6 +387,10 @@
+@@ -388,6 +397,10 @@
  	spl_global_init(raw_config);
  #ifdef ENABLE_ARCHIVE
  	const ScopeArchivePluginsInit archive_plugins_init{raw_config};

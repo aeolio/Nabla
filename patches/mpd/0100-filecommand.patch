@@ -6,11 +6,11 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 ---
 --- a/src/command/FileCommands.cxx
 +++ b/src/command/FileCommands.cxx
-@@ -175,6 +175,7 @@
- 		const Client *check_client)
- {
- 	static constexpr auto art_names = std::array {
-+		"folder.jpg",
- 		"cover.png",
- 		"cover.jpg",
- 		"cover.webp",
+@@ -171,6 +171,7 @@
+ }
+ 
+ static constexpr std::array art_names{
++	"folder.jpg",
+ 	"cover.png",
+ 	"cover.jpg",
+ 	"cover.jxl",

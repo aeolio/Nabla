@@ -6,17 +6,17 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 ---
 --- a/meson.build
 +++ b/meson.build
-@@ -328,6 +328,9 @@
+@@ -318,6 +318,9 @@
  
- conf.set('ENABLE_DSD', get_option('dsd'))
- 
+ enable_inotify = get_option('inotify') and is_linux and enable_database
+ conf.set('ENABLE_INOTIFY', enable_inotify)
++
 +enable_rtopt = get_option('rtopt')
 +conf.set('ENABLE_RTOPT', enable_rtopt)
-+
+ 
  inc = include_directories(
    'src',
- 
-@@ -453,6 +453,12 @@
+@@ -475,6 +478,12 @@
    ]
  endif
  
@@ -26,9 +26,9 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 +  ]
 +endif
 +
- if not is_android
-   sources += [
-     'src/CommandLine.cxx',
+ subdir('src/util')
+ subdir('src/uri')
+ subdir('src/protocol')
 --- a/meson_options.txt
 +++ b/meson_options.txt
 @@ -13,6 +13,8 @@

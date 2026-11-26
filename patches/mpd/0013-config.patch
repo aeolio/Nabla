@@ -15,7 +15,7 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
  enum class ConfigOption {
  	MUSIC_DIR,
  	PLAYLIST_DIR,
-@@ -75,6 +77,9 @@
+@@ -77,6 +79,9 @@
  	RESAMPLER,
  	AUDIO_FILTER,
  	DATABASE,
@@ -35,7 +35,7 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
  #include <string.h>
  
  const ConfigTemplate config_param_templates[] = {
-@@ -76,6 +77,9 @@
+@@ -77,6 +78,9 @@
  	{ "resampler" },
  	{ "filter", true },
  	{ "database" },
