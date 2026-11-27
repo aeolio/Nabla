@@ -142,3 +142,28 @@ _checksum() {
 _is_empty() {
 	! ls -Al "$1" | grep -q .
 }
+
+# read entries from the mpd configuration
+# $1 ::= { parameter | plugin.parameter }
+# $2 ::= configuration file path
+_config_value() {
+	case $1 in
+		*.*)
+		plugin=${1%%.*}
+		param=${1##*.}
+		awk -v plugin=$plugin -v param=$param ' \
+			BEGIN { \
+				start_pattern = plugin "[[:space:]]+" "{"; \
+				end_pattern = "}"; \
+			} \
+			$0 ~ start_pattern, $0 ~ end_pattern { \
+				if($1 ~ param) { \
+					gsub("\"", ""); print $2; exit \
+				} \
+			} \
+		' $2
+		return 0
+		;;
+	esac
+	awk -v param=$1 '$0 ~ param {gsub("\"", ""); print $2; exit}' $2
+}

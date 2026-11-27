@@ -4,20 +4,20 @@ can be found in the Buildroot package directory.
 Instead of creating an overlay file, having to check this manually whenever
 changes are made within Buildroot, patch the master file with additional code
 
-Upstream: n/a (Buildroot specific)
+Upstream: n/a (local customization)
 
 Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 ---
 --- a/etc/init.d/S95mpd	2026-06-18 06:48:19.175438917 +0200
-+++ b/etc/init.d/S95mpd	2026-08-31 07:12:10.000000000 +0200
-@@ -8,13 +8,91 @@
++++ b/etc/init.d/S95mpd	2026-11-27 09:25:34.639497697 +0100
+@@ -8,13 +8,90 @@
  
  # Sanity checks
  [ -f /etc/$DAEMON.conf ] || exit 0
 +[ -f /usr/bin/$DAEMON ] || exit 0
 +
 +HOTPLUG_DIR="/media"
-+STATE_DIR="/var/lib/$DAEMON"
++CFG_FILE=/etc/mpd.conf
 +
 +IO_URING_MEMLIMIT=65536
 +
@@ -32,18 +32,16 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 +# shellcheck source=/dev/null # do not follow included files
 +[ -x /etc/init.d/init_functions ] && . /etc/init.d/init_functions
 +
-+_config_value() {
-+	awk '/'"$1"'/ {gsub("\"", ""); print $2}' /etc/mpd.conf
-+}
-+
 +# directories
-+CACHE_DIR="$(_config_value cache_directory)"
-+PLIST_DIR="$(_config_value playlist_directory)"
++CACHE_DIR="$(_config_value cache_directory "$CFG_FILE")"
++PLIST_DIR="$(_config_value playlist_directory "$CFG_FILE")"
 +# files
-+PIDFILE="$(_config_value pid_file)"
++PIDFILE="$(_config_value pid_file "$CFG_FILE")"
 +PID_DIR="$(dirname "$PIDFILE")"
-+LOGFILE="$(_config_value log_file)"
++LOGFILE="$(_config_value log_file "$CFG_FILE")"
 +LOG_DIR="$(dirname "$LOGFILE")"
++# persistent variable system data
++STATE_FILE="$(_config_value state_file "$CFG_FILE")"
 +
 +# unmute all alsa devices found on machine
 +unmute() {
@@ -77,8 +75,9 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 +	[ -n "$LOG_DIR" ] && mkdir -m 755 -p "$LOG_DIR" && chown "$_owner" "$LOG_DIR"
 +		# create ignore list
 +	echo "$NABLA_PARTITION" > "$HOTPLUG_DIR"/.mpdignore
-+	# library file attributes may be broken by import
-+	find "$STATE_DIR" -type f -exec chmod u=rw,g=rw,o=r {} \;
++	# persistent variable system data attributes may be broken by import
++	[ -n "$STATE_FILE" ] && find $(dirname "$STATE_FILE") -type f \
++		-exec chown "$_owner" {} \;  -exec chmod u=rw,g=rw,o=r {} \;
 +}
  
  start() {
