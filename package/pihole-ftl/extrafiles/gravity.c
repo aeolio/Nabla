@@ -1210,19 +1210,19 @@ static bool ftl_get_configuration(struct config_data *pc) {
 	pc->gravity_db_tmpfile[FN_SIZE-6] = 0;
 	strcat(pc->gravity_db_tmpfile, "_temp");
 	// filled from gravity_directory
-	strncpy(pc->gravity_db_oldfile, pc->gravity_directory, DN_SIZE);
-	pc->gravity_db_oldfile[DN_SIZE] = 0;
+	strncpy(pc->gravity_db_oldfile, pc->gravity_directory, DN_SIZE-16);
+	pc->gravity_db_oldfile[DN_SIZE-16] = 0;
 	strcat(pc->gravity_db_oldfile, "/gravity_old.db");
-	strncpy(pc->gravity_db_backup_dir, pc->gravity_directory, DN_SIZE);
-	pc->gravity_db_backup_dir[DN_SIZE] = 0;
+	strncpy(pc->gravity_db_backup_dir, pc->gravity_directory, DN_SIZE-17);
+	pc->gravity_db_backup_dir[DN_SIZE-17] = 0;
 	strcat(pc->gravity_db_backup_dir, "/gravity_backups");
 	// filled from gravity_db_backup_dir
-	strncpy(pc->gravity_db_backup_file, pc->gravity_db_backup_dir, DN_SIZE);
-	pc->gravity_db_backup_file[DN_SIZE] = 0;
+	strncpy(pc->gravity_db_backup_file, pc->gravity_db_backup_dir, DN_SIZE-12);
+	pc->gravity_db_backup_file[DN_SIZE-12] = 0;
 	strcat(pc->gravity_db_backup_file, "/gravity.db");
 	// filled from gravity_directory
-	strncpy(pc->list_cache_directory, pc->gravity_directory, DN_SIZE);
-	pc->list_cache_directory[DN_SIZE] = 0;
+	strncpy(pc->list_cache_directory, pc->gravity_directory, DN_SIZE-12);
+	pc->list_cache_directory[DN_SIZE-12] = 0;
 	strcat(pc->list_cache_directory, "/listsCache");
 
 	// sources
@@ -1425,6 +1425,7 @@ static bool _download_blocklists(struct config_data *pc) {
 		iprintf("can't create directory %s\n", pc->list_cache_directory);
 		return false;
 		}
+	_set_file_permissions(pc->list_cache_directory);
 
 	struct blocklist *plist = pc->vw_adlist;
 	while(plist) {
@@ -1652,14 +1653,14 @@ static bool _swap_databases(const struct config_data *pc) {
 			return false;
 			}
 		
-		const char *backup_dir = pc->gravity_db_backup_dir;
-		if (! os_is_directory(backup_dir) &&
-			mkdir(backup_dir, DIR_ACCESS) != EXIT_SUCCESS) {
+		if (! os_is_directory(pc->gravity_db_backup_dir) &&
+			mkdir(pc->gravity_db_backup_dir, DIR_ACCESS) != EXIT_SUCCESS) {
 			iprintf("can't create directory %s: %s\n", 
-				backup_dir,
+				pc->gravity_db_backup_dir,
 				strerror(errno));
 			return false;
 			}
+		_set_file_permissions(pc->gravity_db_backup_dir);
 
 		char fn_name[FN_SIZE];
 		sprintf (fn_name, "%s.%d", pc->gravity_db_backup_file, 1);
