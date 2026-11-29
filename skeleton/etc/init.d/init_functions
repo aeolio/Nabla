@@ -149,9 +149,9 @@ _is_empty() {
 _config_value() {
 	case $1 in
 		*.*)
-		plugin=${1%%.*}
-		param=${1##*.}
-		awk -v plugin=$plugin -v param=$param ' \
+		plugin="${1%%.*}"
+		param="${1##*.}"
+		awk -v plugin="$plugin" -v param="$param" ' \
 			BEGIN { \
 				start_pattern = plugin "[[:space:]]+" "{"; \
 				end_pattern = "}"; \
@@ -161,9 +161,9 @@ _config_value() {
 					gsub("\"", ""); print $2; exit \
 				} \
 			} \
-		' $2
+		' "$2"
 		return 0
 		;;
 	esac
-	awk -v param=$1 '$0 ~ param {gsub("\"", ""); print $2; exit}' $2
+	awk -v param="$1" '$0 ~ param {gsub("\"", ""); print $2; exit}' "$2"
 }
