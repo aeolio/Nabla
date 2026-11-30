@@ -1,0 +1,39 @@
+#!/bin/sh
+#
+# setcaps	Set capabilities on executable files.
+#			Ideally this would be done during image generation, 
+#			but setcap does not work in a fakeroot environment
+#
+#			Information is read from /etc/security/capability.conf
+#
+# shellcheck disable=SC1091	# do not follow include files
+
+CFG_FILE="/etc/security/capability.conf"
+[ -f "$CFG_FILE" ] || exit 0
+
+### this is a startup only script
+[ "$1" != "start" ] && exit 0
+
+### functions that are used in more than one init script
+[ -x /etc/init.d/init_functions ] && . /etc/init.d/init_functions
+
+translate() {
+	orig=$(echo $1 | tr '[:lower:]' '[:upper:]')
+	capability_list=
+	while [ "$orig" != "$iter" ] ;do
+		# extract the substring from start of string up to delimiter.
+		iter="${orig%%,*}"
+		# delete this first "element" AND his separator, from $orig.
+		orig="${orig#$iter,}"
+		# Build the capability list.
+		capability_list="$capability_list,CAP_$iter"
+	done
+	echo "${capability_list#*,}+eip"
+}
+
+while IFS= read -r line || [ -n "$line" ]; do
+	[ -z "${line%%#*}" ] && continue
+	proc="${line#* }"
+	caps="${line% *}"
+	setcap "$(translate "$caps")" "$proc"
+done < "$CFG_FILE"

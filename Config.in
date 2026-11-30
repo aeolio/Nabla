@@ -103,6 +103,14 @@ config BR2_PACKAGE_LIBCURL_ZLIB
 	default y if BR2_PACKAGE_LIBCURL
 	select BR2_PACKAGE_ZLIB
 
+# pihole-ftl and mpd with rtopt enabled need setcap to run with a dedicated
+# user account
+config NABLA_CAPABILITIES
+	bool
+	default y if BR2_PACKAGE_PIHOLE_FTL || NABLA_RT_OPTION
+	select BR2_PACKAGE_LIBCAP
+	select BR2_PACKAGE_LIBCAP_TOOLS
+
 #
 # external options menu
 #
