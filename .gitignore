@@ -7,3 +7,5 @@ configs/*_xeno_*
 patches/xenomai
 # new kernel development
 configs/*_nx_*
+# python generated
+__pycache__
