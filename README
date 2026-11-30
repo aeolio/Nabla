@@ -4,7 +4,7 @@ Nabla is a compact GNU/Linux image, dedicated to run Music Player Daemon (mpd), 
 
 In addition to this repository, a Buildroot installation is required to generate Nabla images. 
 
-Resulting firmware images can be started via syslinux or isolinux from a USB stick or SD card and run completely within a ram disk. Configurations will be read from /written back to a hidden directory on the boot device. 
+Resulting firmware images can be started via syslinux from a USB stick or SD card and run completely within a ram disk. Configurations will be read from /written back to a hidden directory on the boot device. 
 
 Nabla uses mpd for music playback and can access local hard drives or remote directories via NFS or SMB. Temote filesystems must be mounted locally to be accessible. USB drives are recognized and mounted automatically. 
 
@@ -31,21 +31,21 @@ Download Buildroot from https://buildroot.org/download.html and unpack into ./bu
 Clone Nabla repository to use as Buildroot external tree
   $ git clone https://github.com/aeolio/Nabla.git br2-external
 
-Create output directory and initialize build system. Select the defconfig file from the list under 'Configuration'
+Create output directory and initialize build system. Select the defconfig file from the list under 'Configuration'.
   $ mkdir nabla
   $ make BR2_EXTERNAL=$PWD/br2-external/ -C $PWD/buildroot/ O=$PWD/nabla generic_x86-64_defconfig
 
-Build firmware image
+Configure the build. Nabla can be configured as standalone (database and player on the same machine) or satellite configuration (client /server model). Check, and if necessary edit, the last menu point 'External options'.
   $ cd nabla
+  # make nconfig
+  
+Build firmware image
   $ make
 
 
 Installation
 
-Write the final sdcard.img found in nabla/images to a USB stick. If the resulting device should not be bootable, check if syslinux is present on your build system. If necessary, re-install syslinux on the image file and write it to your USB stick. 
-  $ syslinux --install nabla/images/sdcard.img
-
-Raspberry Pi does not use image files; transfer the files in the folder rpi-firmware plus the files bcm2711-rpi-4-b.dtb, Image, rootfs.cpio.gz to a FAT32 formatted microSD card instead. 
+Write the disk image sdcard.img found in nabla/images to a USB stick. For Raspberry Pi use a micro-SD card; while booting from USB is possible on a Raspberry Pi, the image is not made for this. 
 
 
 Upgrade
