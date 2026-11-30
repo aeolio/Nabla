@@ -6,17 +6,24 @@
 
 DAEMON="pihole-FTL"
 PIDFILE="/var/run/$DAEMON.pid"
+UID="pihole:pihole"
 
-# Create missing directories
-LOGDIR=/var/log/pihole
-[ ! -d $LOGDIR ] && mkdir -p $LOGDIR && chown pihole:pihole $LOGDIR
+# create directories and fix permissions
+initialize() {
+	HOMEDIR=/etc/pihole
+	LOGDIR=/var/log/pihole
+	[ ! -d "$LOGDIR" ] && mkdir -p "$LOGDIR" && chown "$UID" "$LOGDIR"
+	touch "$PIDFILE" && chown "$UID" "$PIDFILE"
+	chown -R "$UID" "$HOMEDIR"
+}
 
 umask 077
 
 start() {
 	printf "Starting %s: " "$DAEMON"
+	initialize
 	start-stop-daemon --start --pidfile "$PIDFILE" \
-		--exec "/usr/bin/$DAEMON"
+		--chuid "$UID" --exec "/usr/bin/$DAEMON"
 	status=$?
 	if [ "$status" -eq 0 ]; then
 		echo "OK"
