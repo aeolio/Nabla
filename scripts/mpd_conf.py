@@ -8,9 +8,11 @@
 	configuration file.
 '''
 
-import sys
-
 from dataclasses import dataclass
+from os import chmod
+import stat
+import sys
+from lib.kconfig import ProgramOptions
 
 HEADER = \
 	'# MPD configuration file ({0})\n' \
@@ -59,50 +61,6 @@ MOUNT_DIR = '/media'
 RUNTIME_DIR = '/var/run'
 
 DEBUG_OUTPUT = True
-
-@dataclass
-class ProgramOptions(dict):
-	''' Holds the parameters parsed from Buildroot and Linux .config '''
-
-	def __init__(self, *arg, **kw):
-		super(ProgramOptions, self).__init__(*arg, **kw)
-
-	def parse(self, text: str):
-		''' extract information from kconfig file (buildroot, linux) '''
-
-		if not text or text[0] == '#':
-			return
-
-		try:
-			symbol, value = text.split('=')
-			symbol = symbol.strip()
-			value = value.lstrip().strip('\"')
-			if value == 'y':
-				value = True
-			### from buildroot config
-			if symbol.startswith('NABLA'):
-				symbol = '_'.join(symbol.split('_')[1:])
-				self[symbol.lower()] = value
-			elif symbol.startswith('BR2_PACKAGE_MPD'):
-				symbol = '_'.join(symbol.split('_')[3:])
-				if symbol:
-					self[symbol.lower()] = value
-
-		# line with second assignment in value part
-		except ValueError:
-			if DEBUG_OUTPUT:
-				print(text)
-
-	def post_process(self):
-		# there is no way to determine ram size at build time
-		self['cache_size'] = 512
-		self['output_buffer_size'] = 131072
-		if 'client' in self:
-			self['machine_type'] = 'client'
-		elif 'server' in self:
-			self['machine_type'] = 'server'
-		if 'standalone' in self:
-			self['machine_type'] = 'standalone'
 
 
 def header(p: ProgramOptions, f: file):
@@ -189,14 +147,13 @@ def write_config(p: ProgramOptions, config_file: str):
 		realtime_option(p, f)
 		f.truncate()
 
+	mode = stat.S_IREAD | stat.S_IWRITE | stat.S_IRGRP | stat.S_IROTH 
+	chmod(config_file, mode)
+
 def mpd_conf(config_files, target_file):
 	''' Main function of the module '''
-	p = ProgramOptions()
-	for c in config_files:
-		with open(c, encoding='UTF8') as config_file:
-			for line in config_file:
-				p.parse(line.strip())
-	p.post_process()
+	p = ProgramOptions.from_file(config_files,
+		symbols=('NABLA','BR2_PACKAGE_MPD'))
 	write_config(p, target_file)
 	return 0
 
