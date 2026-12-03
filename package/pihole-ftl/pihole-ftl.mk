@@ -14,6 +14,15 @@ PIHOLE_FTL_DEPENDENCIES += \
 	libunistring \
 	nettle
 
+# CMake embeds these variables into the version.c file
+PIHOLE_FTL_BUILD_ENV = \
+	GIT_BRANCH="master" \
+	CI_ARCH=$(BR2_ARCH) \
+	GIT_VERSION="$(PIHOLE_FTL_VERSION)" \
+	GIT_TAG="v$(PIHOLE_FTL_VERSION)" \
+	GIT_HASH="n/a" \
+	GIT_DATE="$(shell date -r $(@D)/README.md -Idate)"
+
 # Pi-hole FTL uses its own set of compiler options, so set the build type
 # to switch between debug and release builds
 ifeq ($(BR2_ENABLE_DEBUG), y)
