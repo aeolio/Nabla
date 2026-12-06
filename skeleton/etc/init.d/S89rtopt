@@ -5,7 +5,7 @@
 # shellcheck disable=SC1091	# do not follow include files
 
 ### initialize system variables
-[ -x /etc/nabla.conf ] && . /etc/nabla.conf
+[ -f /etc/nabla.conf ] && . /etc/nabla.conf
 
 ### functions that are used in more than one init script
 [ -x /etc/init.d/init_functions ] && . /etc/init.d/init_functions
