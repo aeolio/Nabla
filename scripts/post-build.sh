@@ -4,9 +4,9 @@
 set -e
 
 ### bind function library
-_path=$BR2_EXTERNAL_NABLA_PATH/scripts
+SCRIPTS=$BR2_EXTERNAL_NABLA_PATH/scripts
 # shellcheck source=/dev/null
-[ -x "$_path/function_lib.sh" ] && . "$_path/function_lib.sh"
+[ -x "$SCRIPTS/function_lib.sh" ] && . "$SCRIPTS/function_lib.sh"
 
 KERNEL_CONFIG=$(get_kernel_config)
 TARGET_HOSTNAME=$(get_buildroot_config_value "BR2_TARGET_GENERIC_HOSTNAME")
@@ -142,6 +142,9 @@ fi
 ### move /etc/init.d/S01seedrng to S20seedrng to enable persistence of seed file
 _etc_init_d="${TARGET_DIR}/etc/init.d"
 [ -f "$_etc_init_d/S01seedrng" ] && mv "$_etc_init_d/S01seedrng" "$_etc_init_d/S20seedrng"
+
+### finalize /etc/nabla.conf
+"$SCRIPTS"/nabla_conf.py "$BR2_CONFIG" "$TARGET_DIR/etc/nabla.conf"
 
 ### modify os-release
 (
