@@ -22,12 +22,6 @@ KERNEL_CONFIG=$(get_kernel_config)
 for arg in "$@"
 do
 	case "${arg}" in
-		--add-config-dir)
-		if [ ! -d "${BINARIES_DIR}/.config" ]; then
-			echo "Creating config directory for image."
-			mkdir -p "${BINARIES_DIR}/.config"
-		fi
-		;;
 
 		--add-syslinux-cfg)
 		SYSLINUX_BIN=/usr/bin/syslinux
@@ -59,10 +53,13 @@ rm -rf "$GENIMAGE_TMP"
 trap 'rm -rf "${ROOTPATH_TMP}"' EXIT
 ROOTPATH_TMP="$(mktemp -d)"
 
+# For the NABLA ext2 partion, populate the root path with an empty config directory
+mkdir -p "${ROOTPATH_TMP}/.config"
+
 rm -rf "${GENIMAGE_TMP}"
 
 genimage \
-	--rootpath "${ROOTPATH_TMP}"   \
+	--rootpath "$ROOTPATH_TMP"   \
 	--tmppath "$GENIMAGE_TMP" \
 	--inputpath "$BINARIES_DIR" \
 	--outputpath "$BINARIES_DIR" \
@@ -78,5 +75,3 @@ if [ -x "$SYSLINUX_BIN" ]; then
 elif [ -n "$SYSLINUX_BIN" ]; then
 	echo "SD card image does not have a boot loader."
 fi
-
-exit $?
