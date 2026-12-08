@@ -117,15 +117,12 @@ _get_irq() {
 
 # read a timestamp with ms precision
 _timestamp() {
-	sec=$(date +'%S.%3N')
-	echo $(( ${sec%.*} * 1000 + ${sec#*.} ))
+	echo $(( $(date +'%s%3N') % 86400000 ))
 }
 
 # calculate the elapsed time between now and a previous timestamp
 _elapsed_time() {
-	dt=$(( $(_timestamp) - $1 ))
-	[ "$dt" -lt 0 ] && dt=$(( dt + 60 * 1000 ))
-	echo "$dt"
+	echo $(( $(_timestamp) - $1 ))
 }
 
 # calculate the checksum of a file
