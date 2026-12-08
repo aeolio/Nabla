@@ -65,7 +65,7 @@ deploy_image_files() {
 		logfile="/tmp/$HOSTNAME.log"
 		if ssh -o ConnectTimeout=2 -q "root@$HOSTNAME" true; then
 			printf "${blackonwhite}>>>   Image deployment to %s${reset}\n" "$HOSTNAME"
-			# shellcheck disable=SC2086 # separate commands are intended
+			# shellcheck disable=SC2086 # word splitting is intended
 			ssh "root@$HOSTNAME" $mrw
 			# shellcheck disable=SC2086 # rsync input files must be separate arguments
 			rsync $rsync_options \
@@ -78,7 +78,7 @@ deploy_image_files() {
 				awk '{if ($0=="") exit; print $0}' "$logfile"
 				ssh "root@$HOSTNAME" "sync && reboot"
 			else
-				# shellcheck disable=SC2086 # separate commands are intended
+				# shellcheck disable=SC2086 # word splitting is intended
 				ssh "root@$HOSTNAME" $mro
 			fi
 			rm -f "$logfile"
@@ -87,7 +87,7 @@ deploy_image_files() {
 	}
 
 print_usage() {
-	echo "  use: $0 [option] { --exec=<command> | --exclude=<project> | --include=<project> }"
+	echo "  use: $0 [option] { --build=<target> | --exclude=<project> | --include=<project> }"
 	echo "  option ::= { --[build|clean|deploy|purge|saveconfig] }"
 }
 
@@ -103,7 +103,7 @@ current_dir=$(pwd)
 # excluded projects
 exclusion_list=""
 # included projects
-targets=""
+projects=""
 
 for arg in "$@"
 do
@@ -113,8 +113,8 @@ do
 		_do_clean=1
 		;;
 
-		--exec=*)
-		command=${arg#*=}
+		--build=*)
+		target=${arg#*=}
 		;;
 
 		--build)
@@ -134,7 +134,7 @@ do
 		;;
 
 		--include=*)
-		targets="$targets $(ls "$HOME/${arg#*=}/.config")"
+		projects="$projects $(ls "$HOME/${arg#*=}/.config")"
 		exclusion_list=
 		;;
 
@@ -150,8 +150,8 @@ do
 	esac
 done
 
-[ -n "$targets" ] || targets=$(ls ~/*/.config)
-for t in $targets; do
+[ -n "$projects" ] || projects=$(ls ~/*/.config)
+for t in $projects; do
 	p=$(dirname "$t")	# project directory
 	pn=${p#"$HOME/"}	# project name
 	# ignore clean build directories
@@ -160,9 +160,9 @@ for t in $targets; do
 	if (echo "$exclusion_list" | grep -q "$pn"); then continue; fi
 	printf "\t${highlight}### %s ###${reset}\n" "$pn"
 	cd "$p" || exit $?
-	# exclusively execute make target if specified
-	if [ -n "$command" ]; then
-		make "$command"
+	# exclusively execute 'make target' if specified
+	if [ -n "$target" ]; then
+		make "$target"
 		continue;
 	fi
 	# update .config if revision changed or modification /status change is newer
@@ -178,11 +178,11 @@ for t in $targets; do
 		# make linux-update-defconfig
 		continue;
 	fi
-	# clear out target build folder
+	# clear out project build folder
 	if [ ${_do_clean} -eq 1 ]; then
 		make clean
 	fi
-	# rebuild target
+	# rebuild project
 	if [ ${_do_make} -eq 1 ]; then
 		make || exit $?
 		# rm +([0-9]) ## works with /bin/bash only
