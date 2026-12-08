@@ -44,11 +44,9 @@ def modify_config(d: dict, p: ProgramOptions):
 	if 'ftl' in p:
 		dir_list += [
 			'/etc/pihole/config_backups',
-			'/etc/pihole/dnsmasq.conf',
 			'/etc/pihole/gravity.db',
 			'/etc/pihole/gravity_old.db',
 			'/etc/pihole/gravity_backups',
-			'/etc/pihole/hosts',
 			'/etc/pihole/listsCache',
 			'/etc/pihole/pihole.toml',
 			]
