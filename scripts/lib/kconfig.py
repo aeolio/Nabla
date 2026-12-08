@@ -17,30 +17,24 @@ class ProgramOptions(dict):
 
 	@staticmethod
 	def parse(cfg: dict, text: str, patterns: list):
-		''' extract information from kconfig file (buildroot, linux) '''
+		''' parse one line vtom a KConfig style file '''
 
 		if not text or text[0] == '#':
 			return
 
-		try:
-			symbol, value = text.split('=')
-			symbol = symbol.strip()
-			value = value.lstrip().strip('\"')
-			if value == 'y':
-				value = True
-			for pattern in patterns:
-				if symbol == pattern:
-					symbol = symbol.split('_')[-1]
-					cfg[symbol.lower()] = value
-				elif symbol.startswith(pattern):
-					n = len(pattern.split('_'))
-					symbol = '_'.join(symbol.split('_')[n:])
-					cfg[symbol.lower()] = value
-
-		# line with second assignment in value part
-		except ValueError:
-			if DEBUG_OUTPUT:
-				print(text)
+		s = text.split('=')
+		symbol = s[0].strip()
+		value = '='.join(s[1:]).lstrip().strip('\"')
+		if value == 'y':
+			value = True
+		for pattern in patterns:
+			if symbol == pattern:
+				symbol = symbol.split('_')[-1]
+				cfg[symbol.lower()] = value
+			elif symbol.startswith(pattern):
+				n = len(pattern.split('_'))
+				symbol = '_'.join(symbol.split('_')[n:])
+				cfg[symbol.lower()] = value
 
 	@staticmethod
 	def post_process(cfg: dict):
