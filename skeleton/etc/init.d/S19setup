@@ -176,38 +176,38 @@ setup_copy_list() {
 	# shellcheck disable=SC2086	# expansion is intended
 	local pattern=${src_directory:-dst_directory}
 	if [ -n "$sync_directories" ]; then
-		for s in $sync_directories; do
+		local item=""
+		for item in $sync_directories; do
 			# item is a directory
-			local snc="$s"	# $s gets overwritten in recursion
-			if [ -d "${src_directory}${snc}" ]; then
-				echo "$script:  Start syncing directory $snc"
-				# create $s on target filesystem
-				mkdir -p "${dst_directory}${snc}" || return 1
+			if [ -d "${src_directory}${item}" ]; then
+				echo "$script:  Start syncing directory $item"
+				# create item on target filesystem
+				mkdir -p "${dst_directory}${item}" || return 1
 				# recursive copy
-				for f in "${src_directory}${snc}"/*; do
+				for f in "${src_directory}${item}"/*; do
 					# copies files, ignores directories
 					[ -f "$f" ] && setup_copy_list "$src_directory" \
 						"$dst_directory" "${f#"$pattern"}" "  "
 				done
-				echo "$script:  Finished syncing directory $snc"
+				echo "$script:  Finished syncing directory $item"
 			# item is a file
-			elif [ -f "${src_directory}${s}" ]; then
-				d=$(dirname "${s}")
+			elif [ -f "${src_directory}${item}" ]; then
+				d=$(dirname "${item}")
 				# create $d on target filesystem
 				mkdir -p "${dst_directory}${d}" || return 1
-				# copy (preserve symlinks)
-				_src="${src_directory}${s}"
-				_dst="${dst_directory}${s}"
+				# copy (preserve symlinks and attributes)
+				_src="${src_directory}${item}"
+				_dst="${dst_directory}${item}"
 				_h1=$(_checksum "$_src")
 				_h2=$(_checksum "$_dst")
 				if [ "$_h1" != "$_h2" ]; then 
-					cp -dp "${src_directory}${s}" "${dst_directory}${s}"
-					echo "$script:  ${indent}Copied file $s"
+					cp -dp "${_src}" "${_dst}"
+					echo "$script:  ${indent}Copied file $item"
 				else
-					echo "$script:  ${indent}Skipped $s"
+					echo "$script:  ${indent}Skipped $item"
 				fi
 			else
-				echo "$script:  ${indent}Not found: $s"
+				echo "$script:  ${indent}Not found: $item"
 			fi
 		done
 	fi
