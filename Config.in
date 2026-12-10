@@ -170,7 +170,7 @@ endchoice # Machine type
 
 if !NABLA_UNCONFIGURED
 config NABLA_RT_OPTION
-	bool "RT option"
+	bool "add RT option to mpd"
 	default NABLA_CLIENT || NABLA_STANDALONE	# only usefull with player
 	help
 	  Yan's RT patch, ported from MPD 0.18. This allows
