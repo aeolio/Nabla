@@ -5,11 +5,12 @@
 
 router_address() {
 	# shellcheck disable=SC2034 # unused iteration variable
-	for i in $(seq 20); do
+	for i in $(seq 10); do
 		address=$(ip route | awk '/default via/ {print $3; exit}')
 		[ "$address" ] && break
 		usleep 500000
 	done
+	nc -z "$address" 80 > /dev/null 2>&1 || address="cloudflare.com"
 	echo "$address"
 }
 
