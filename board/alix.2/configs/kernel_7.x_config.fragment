@@ -17,7 +17,9 @@ CONFIG_ALIX=y
 # Device drivers -> Network device support -> Wireless LAN
 # CONFIG_WLAN_VENDOR_PURELIFI is not set
 
-# Device drivers -> GPIO support
+# Device drivers (GPIO support)
 CONFIG_GPIOLIB=y
 # Device drivers -> GPIO support -> MFD GPIO expanders
 CONFIG_GPIO_CS5535=y
+# Device drivers -> LED support
+CONFIG_LEDS_APU=y
