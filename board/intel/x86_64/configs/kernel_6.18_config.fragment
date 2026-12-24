@@ -35,4 +35,3 @@ CONFIG_USB_UHCI_HCD=m
 
 # Device drivers -> Staging drivers
 # CONFIG_STAGING is not set
-

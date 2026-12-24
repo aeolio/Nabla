@@ -27,4 +27,3 @@ CONFIG_USB_FEW_INIT_RETRIES=y
 
 # Device drivers -> Staging drivers
 # CONFIG_STAGING is not set
-
