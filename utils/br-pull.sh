@@ -7,7 +7,8 @@ FG_GREEN="\33[32m"
 FG_BLUE="\33[94m"
 RESET="\33[0m"
 
-local_changes="Your branch is ahead of 'origin/master' by .* commits."
+local_changes_1="Your branch is ahead of 'origin/master' by .* commits."
+local_changes_2="Your branch and 'origin/master' have diverged"
 
 backup_wip() {
 	if ! git diff-index --quiet HEAD -- ; then
@@ -30,7 +31,8 @@ pull_instance() {
 		git pull --ff-only || exit 2
 		git checkout "$current_branch" || exit 3
 		export NEEDS_MERGING=1
-	elif ! git status | grep -q "$local_changes"; then
+	elif ! git status | grep -q "$local_changes_1" && 
+		 ! git status | grep -q "$local_changes_2"; then
 		git pull --ff-only || exit 2
 	else
 		printf "${FG_BLUE}  skipped due to open change requests${RESET}\n"
