@@ -20,7 +20,21 @@ config NABLA_LINUX_PATCH
 endif # BR2_TOOLCHAIN_HEADERS_LATEST
 
 
-# latest LTS kernel for 64-bit systems
+# newest LTS kernel for 64-bit systems
+if BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_7_3
+
+config NABLA_LINUX_VERSION
+	string
+	default "7.3.10"
+
+config NABLA_LINUX_PATCH
+	string
+	default "https://mirrors.edge.kernel.org/pub/linux/kernel/projects/rt/7.3/patch-7.3-rt2.patch.xz"
+
+endif # BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_7_3
+
+
+# LTS kernel for 64-bit systems
 if BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18
 
 config NABLA_LINUX_VERSION
@@ -34,7 +48,7 @@ config NABLA_LINUX_PATCH
 endif # BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18
 
 
-# last LTS kernel for 64-bit systems
+# LTS kernel for 64-bit systems
 if BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_12
 
 config NABLA_LINUX_VERSION
@@ -48,26 +62,11 @@ config NABLA_LINUX_PATCH
 endif # BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_12
 
 
-# older LTS kernel for 32-bit architectures
+# CIP kernel for older 32-bit architectures (valid until 2031)
 if BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_10 && BR2_i386
 
 config NABLA_LINUX_VERSION
 	string
-	default "5.10.276" if BR2_i386
-
-config NABLA_LINUX_PATCH
-	string
-	default "https://mirrors.edge.kernel.org/pub/linux/kernel/projects/rt/5.10/patch-5.10.276-rt172.patch.xz"
+	default "https://mirrors.edge.kernel.org/pub/linux/kernel/projects/cip/5.10/linux-cip-5.10.272-cip79-rt35.tar.xz" if BR2_i386
 
 endif # BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_10
-
-
-# CIP kernel to eventually trplace Linux kernel 5.10.y
-# this needs Buildroot linux/Config.in to be patched
-if BR2_LINUX_KERNEL_LATEST_CIP_RT_VERSION
-
-config NABLA_LINUX_VERSION
-	string
-	default "5.10.272-cip79-rt35"
-
-endif # BR2_LINUX_KERNEL_LATEST_CIP_RT_VERSION
