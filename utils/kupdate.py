@@ -220,7 +220,6 @@ class CIPKernelVersion:
 # strings for parsing
 CUSTOM_VERSION = 'BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM'
 LATEST_VERSION = 'BR2_TOOLCHAIN_HEADERS_LATEST'
-LATEST_CIP_VERSION = 'BR2_LINUX_KERNEL_LATEST_CIP_RT_VERSION'
 # flags for parsing
 LINUX_VERSION = 1
 LINUX_PATCH = 2
@@ -260,9 +259,6 @@ class LineParser:
 			if self._config_symbol == LATEST_VERSION:
 				self._header_version = \
 					self.versions.get_latest_version()[0]
-			elif self._config_symbol == LATEST_CIP_VERSION:
-				self._header_version = \
-					self.cip_version.get_latest_version()[0]
 			elif self._config_symbol.startswith(CUSTOM_VERSION):
 				self._header_version = \
 					'.'.join(self._config_symbol.split('_')[-2:])
@@ -287,8 +283,7 @@ class LineParser:
 		t = line.strip().split(' ')
 		if t[0] == 'default':
 
-			if	self._config_block == LINUX_VERSION and \
-				self._config_symbol == LATEST_CIP_VERSION:
+			if	self._config_block == LINUX_VERSION and 'cip' in t[1]:
 				v = self.cip_version.get_latest_version()[1]
 				if v != t[1]:
 					print(f"{self._config_symbol}: replace {t[1]} with {v}")
