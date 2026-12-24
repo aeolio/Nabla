@@ -67,6 +67,6 @@ if BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_10 && BR2_i386
 
 config NABLA_LINUX_VERSION
 	string
-	default "https://mirrors.edge.kernel.org/pub/linux/kernel/projects/cip/5.10/linux-cip-5.10.272-cip79-rt35.tar.xz" if BR2_i386
+	default "5.10.272-cip79-rt35" if BR2_i386
 
 endif # BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_10
