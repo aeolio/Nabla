@@ -23,6 +23,7 @@ DEBUG_LEVEL = 0	# set to 1 to enable DEBUG_LEVEL output, to 2 to use TEST_PKG_NA
 EXTERNAL_DIR = '~/br2-external'
 DOWNLOAD = 'dl'
 PACKAGE = 'package'
+RETRIES = 4
 TIMEOUT = 10
 
 TEST_PKG_NAMES = [
@@ -215,7 +216,7 @@ class BuildrootPackage:
 
 	def get_release_version(self):
 		''' get current release version from release-monitoring.org '''
-		n = 3
+		n = RETRIES
 		while n > 0:
 			try:
 				self._session.get(self._release_monitoring_url,
