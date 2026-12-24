@@ -4,7 +4,6 @@
 
 source "$BR2_EXTERNAL_NABLA_PATH/Config.in.linux"
 
-
 #
 # hardware and system dependencies
 #
@@ -115,6 +114,8 @@ config NABLA_CAPABILITIES
 # external options menu
 #
 
+menu "Audio and video applications"
+
 # mpd server needs BR2_PACKAGE_MPD_MPG123 to extract mp3 meta data
 # mpd client uses BR2_PACKAGE_MPD_MAD for playback and
 #   BR2_PACKAGE_MPD_LIBNFS for remote database access
@@ -124,7 +125,7 @@ config NABLA_CAPABILITIES
 
 # introduce 'unconfigured' option to avoid errors during test builds
 
-comment "main system configuration"
+comment "main audio configuration"
 choice
 	prompt "Machine type"
 	default NABLA_UNCONFIGURED
@@ -179,28 +180,28 @@ config NABLA_RT_OPTION
 	  https://github.com/lintweaker/mpd-dsd-018/blob/master/rt-patches/0001-Import-Yan-s-RT-patch-mpd-0.18.9-rtopt20140327.patch
 endif
 
-comment "additional packages"
+comment "additional audio software"
 
-menu "Audio and video applications"
 source "$BR2_EXTERNAL_NABLA_PATH/package/brutefir/Config.in"
 source "$BR2_EXTERNAL_NABLA_PATH/package/folve/Config.in"
 source "$BR2_EXTERNAL_NABLA_PATH/package/zita-convolver/Config.in"
-endmenu
+
+endmenu # Audio and video applications
 
 menu "Debugging, profiling and benchmark"
 source "$BR2_EXTERNAL_NABLA_PATH/package/interbench/Config.in"
 endmenu
 
-if BR2_arm || BR2_aarch64
-
 menu "Hardware handling"
+
+if BR2_arm || BR2_aarch64
 menu "Firmware"
 source "$BR2_EXTERNAL_NABLA_PATH/package/armbian-firmware/Config.in"
 source "$BR2_EXTERNAL_NABLA_PATH/package/rk-firmware/Config.in"
 endmenu
-endmenu
-
 endif # BR2_arm || BR2_aarch64
+
+endmenu # Hardware handling
 
 menu "Networking applications"
 source "$BR2_EXTERNAL_NABLA_PATH/package/pihole-ftl/Config.in"
