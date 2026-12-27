@@ -24,14 +24,9 @@ CONFIG_IWLMLD=y
 # sysfs interface for GPIO is deprecated (6.17+)
 # CONFIG_GPIO_SYSFS_LEGACY is not set
 
-# Device drivers -> PIN controllers
-# switch from Baytrail to Alder Lake, Intel specific
-# CONFIG_PINCTRL_BAYTRAIL is not set
-CONFIG_PINCTRL_ALDERLAKE=y
+# Device drivers -> Network device support -> Wireless LAN
+# CONFIG_WLAN_VENDOR_PURELIFI is not set
 
 # Device drivers -> USB support
 CONFIG_USB_FEW_INIT_RETRIES=y
 CONFIG_USB_UHCI_HCD=m
-
-# Device drivers -> Staging drivers
-# CONFIG_STAGING is not set

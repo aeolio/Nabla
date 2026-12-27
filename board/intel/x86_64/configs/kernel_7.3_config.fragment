@@ -1,0 +1,11 @@
+# configuration fragment to upgrade Intel x86_64 based kernels
+# from kernel version 6.18.y to 7.3.y
+
+# Device drivers -> Network device support -> Ethernet driver support
+# CONFIG_NET_VENDOR_ALIBABA is not set
+# CONFIG_NET_VENDOR_MUCSE is not set
+# CONFIG_NET_VENDOR_NEBULA_MATRIX is not set
+# CONFIG_NET_VENDOR_ZTE is not set
+
+# Device drivers -> Network device support -> Wireless LAN 
+# CONFIG_WLAN_VENDOR_MORSEMICRO is not set

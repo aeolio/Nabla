@@ -22,8 +22,9 @@ CONFIG_X86_FRED=y
 # sysfs interface for GPIO is deprecated (6.17+)
 # CONFIG_GPIO_SYSFS_LEGACY is not set
 
+# Device drivers -> Network device support -> Wireless LAN
+# CONFIG_WLAN_VENDOR_PURELIFI is not set
+
 # Device drivers -> USB support
 CONFIG_USB_FEW_INIT_RETRIES=y
 
-# Device drivers -> Staging drivers
-# CONFIG_STAGING is not set
