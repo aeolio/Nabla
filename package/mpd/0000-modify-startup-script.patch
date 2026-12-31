@@ -9,8 +9,8 @@ Upstream: n/a (local customization)
 Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 ---
 --- a/etc/init.d/S95mpd	2026-06-18 06:48:19.175438917 +0200
-+++ b/etc/init.d/S95mpd	2026-11-28 09:27:30.814538058 +0100
-@@ -8,13 +8,90 @@
++++ b/etc/init.d/S95mpd	2026-12-31 12:30:03.030113720 +0100
+@@ -8,13 +8,93 @@
  
  # Sanity checks
  [ -f /etc/$DAEMON.conf ] || exit 0
@@ -73,8 +73,11 @@ Signed-off-by: Andreas Ziegler <15275159+aeolio@users.noreply.github.com>
 +	[ -n "$PLIST_DIR" ] && mkdir -m 755 -p "$PLIST_DIR" && chown "$UID" "$PLIST_DIR"
 +	[ -n "$PID_DIR" ] && mkdir -m 755 -p "$PID_DIR" && chown "$UID" "$PID_DIR"
 +	[ -n "$LOG_DIR" ] && mkdir -m 755 -p "$LOG_DIR" && chown "$UID" "$LOG_DIR"
-+		# create ignore list
-+	echo "$NABLA_PARTITION" > "$HOTPLUG_DIR"/.mpdignore
++	# create ignore list for other partitions
++	cat <<- EOF > "$HOTPLUG_DIR"/.mpdignore
++		boot
++		$NABLA_PARTITION
++EOF
 +	# persistent variable system data attributes may be broken by import
 +	[ -n "$STATE_FILE" ] && find "$(dirname "$STATE_FILE")" -type f \
 +		-exec chown "$UID" {} \;  -exec chmod u=rw,g=rw,o=r {} \;
