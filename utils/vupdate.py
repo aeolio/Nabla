@@ -30,6 +30,7 @@ TEST_PKG_NAMES = [
 	'exfat:',
 	'meson',
 	'ninja',
+	'openssh',
 	]
 
 FORCE_EXCLUSION = [
@@ -126,7 +127,7 @@ class BuildrootPackage:
 	_session = None
 
 	version_pattern = (
-		r'(?P<major>[0-9]{1,2})'
+		r'(?P<major>[0-9]{1,2}){0,1}'
 		r'(?P<minor>.[0-9]{1,3}){0,1}'
 		r'(?P<patch>.[0-9]{1,2}){0,1}'
 		r'(?P<point>[.p][0-9]{1,2}){0,1}'
