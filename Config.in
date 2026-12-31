@@ -194,6 +194,13 @@ endmenu
 
 menu "Hardware handling"
 
+config NABLA_NR_CPUS
+	int "Maximum number of CPUs"
+	default 1
+	help
+	  Number of CPU cores on this machine. Configures the kernel
+	  command line and populates the kernel property CONFIG_NR_CPUS.
+
 if BR2_arm || BR2_aarch64
 menu "Firmware"
 source "$BR2_EXTERNAL_NABLA_PATH/package/armbian-firmware/Config.in"

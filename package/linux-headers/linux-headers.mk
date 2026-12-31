@@ -1,9 +1,10 @@
 ################################################################################
 #
-# Fragment file to exclude source code from extracting
+# linux-headers fragment file
 #
 ################################################################################
 
+# Exclude some source files from extraction
 # RT patch for Linux versions from 4.19 contains also changes in sample code
 LINUX_HEADERS_EXCLUDES = configs *.bmp
 ifeq ($(BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_3_18),y)
@@ -28,3 +29,12 @@ define LINUX_HEADERS_REMOVE_STALE
 			"{}" \;
 endef
 LINUX_HEADERS_PRE_DOWNLOAD_HOOKS += LINUX_HEADERS_REMOVE_STALE
+
+# propagate the processor number from Config.in to the linux kernel
+ifneq ($(NABLA_NR_CPUS),1)
+define LINUX_HEADERS_LINUX_CONFIG_FIXUPS
+	$(call KCONFIG_SET_OPT,CONFIG_NR_CPUS,$(NABLA_NR_CPUS))
+endef
+# this is necessary because fragment files do not get processed by inner-generic-package
+PACKAGES_LINUX_CONFIG_FIXUPS += $(LINUX_HEADERS_LINUX_CONFIG_FIXUPS)$(sep)
+endif
